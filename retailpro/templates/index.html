@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Customer Purchase Pattern Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="{{ url_for('index') }}">RetailPulse</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('upload') }}">Upload</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero-card">
+                <div class="hero-copy">
+                    <p class="eyebrow">Retail Customer Purchase Pattern Analysis</p>
+                    <h1>Turn raw transaction files into clear buying behavior insights.</h1>
+                    <p class="hero-text">
+                        Upload a retail transaction CSV, uncover top-selling products, run market basket analysis
+                        with Apriori, and present customer purchase patterns through a polished analytics dashboard.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="{{ url_for('upload') }}">Start Analysis</a>
+                        <a class="button button-secondary" href="{{ url_for('static', filename='data/sample_retail_transactions.csv') }}">Download Sample CSV</a>
+                    </div>
+                </div>
+                <div class="hero-panel">
+                    <div class="metric-card accent">
+                        <span class="metric-label">Analysis Stack</span>
+                        <strong>Flask + Pandas + Apriori</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Outputs</span>
+                        <strong>Frequencies, Rules, Charts, Insights</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Best For</span>
+                        <strong>Portfolio demos and fast project delivery</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="feature-grid">
+                <article class="feature-card">
+                    <h2>Upload & Validate</h2>
+                    <p>Accepts CSV files with `InvoiceNo`, `Product`, `Quantity`, and `CustomerID` while blocking invalid formats.</p>
+                </article>
+                <article class="feature-card">
+                    <h2>Analyze Transactions</h2>
+                    <p>Cleans data, converts transactions into basket format, and computes frequency plus association rules.</p>
+                </article>
+                <article class="feature-card">
+                    <h2>Visual Dashboard</h2>
+                    <p>Displays top products, rule relationships, a sortable results table, and auto-generated narrative insights.</p>
+                </article>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

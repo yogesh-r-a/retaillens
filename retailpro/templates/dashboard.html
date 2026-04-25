@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | RetailPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="{{ url_for('index') }}">RetailPulse</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('upload') }}">Upload</a>
+            </nav>
+        </header>
+
+        <main class="dashboard-layout">
+            <section class="dashboard-hero">
+                <div>
+                    <p class="eyebrow">Analysis Dashboard</p>
+                    <h1>{{ filename }}</h1>
+                    <p class="section-copy">Generated on {{ summary.generated_at }} with minimum support {{ '%.2f'|format(summary.min_support) }}.</p>
+                </div>
+                <div class="report-actions">
+                    <a class="button button-secondary" href="{{ url_for('download_report', report_name='products') }}">Download Product Report</a>
+                    <a class="button button-secondary" href="{{ url_for('download_report', report_name='rules') }}">Download Rules Report</a>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-tile">
+                    <span>Transactions</span>
+                    <strong>{{ summary.transactions }}</strong>
+                </article>
+                <article class="stat-tile">
+                    <span>Products</span>
+                    <strong>{{ summary.products }}</strong>
+                </article>
+                <article class="stat-tile">
+                    <span>Customers</span>
+                    <strong>{{ summary.customers }}</strong>
+                </article>
+                <article class="stat-tile">
+                    <span>Valid Records</span>
+                    <strong>{{ summary.records }}</strong>
+                </article>
+            </section>
+
+            <section class="grid-two">
+                <article class="panel-card chart-card">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Top Products</p>
+                            <h2>Top 10 products by purchase volume</h2>
+                        </div>
+                    </div>
+                    <canvas id="topProductsChart"></canvas>
+                </article>
+
+                <article class="panel-card chart-card">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Rule Strength</p>
+                            <h2>Support vs confidence overview</h2>
+                        </div>
+                    </div>
+                    <canvas id="rulesScatterChart"></canvas>
+                </article>
+            </section>
+
+            <section class="grid-two">
+                <article class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Insights</p>
+                            <h2>Automatically generated findings</h2>
+                        </div>
+                    </div>
+                    <div class="insights-list">
+                        {% for insight in insights %}
+                            <div class="insight-item">{{ insight }}</div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Filters</p>
+                            <h2>Refine association rules</h2>
+                        </div>
+                    </div>
+                    <form class="filter-form" action="{{ url_for('dashboard') }}" method="GET">
+                        <label class="form-label" for="product">Product Name</label>
+                        <input class="form-input" type="text" id="product" name="product" value="{{ product_filter }}" placeholder="Search antecedent or consequent">
+
+                        <label class="form-label" for="support">Minimum Support</label>
+                        <input class="form-input" type="number" id="support" name="support" min="0" max="1" step="0.01" value="{{ support_filter }}">
+
+                        <button class="button button-primary" type="submit">Apply Filters</button>
+                    </form>
+                </article>
+            </section>
+
+            <section class="panel-card">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">Association Rules</p>
+                        <h2>Apriori recommendations table</h2>
+                    </div>
+                </div>
+                {% if association_rules %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Antecedents</th>
+                                    <th>Consequents</th>
+                                    <th>Support</th>
+                                    <th>Confidence</th>
+                                    <th>Lift</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rule in association_rules %}
+                                    <tr>
+                                        <td>{{ rule.antecedents }}</td>
+                                        <td>{{ rule.consequents }}</td>
+                                        <td>{{ '%.4f'|format(rule.support) }}</td>
+                                        <td>{{ '%.4f'|format(rule.confidence) }}</td>
+                                        <td>{{ '%.4f'|format(rule.lift) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">No rules match the current filters. Try a lower support threshold or remove the product filter.</div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+
+    <script>
+        window.dashboardData = {
+            topProducts: {{ top_products | tojson }},
+            allRules: {{ all_rules | tojson }}
+        };
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

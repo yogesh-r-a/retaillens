@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Dataset | RetailPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="{{ url_for('index') }}">RetailPulse</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('upload') }}">Upload</a>
+            </nav>
+        </header>
+
+        <main class="upload-layout">
+            <section class="panel-card">
+                <p class="eyebrow">Dataset Upload</p>
+                <h1>Analyze a retail transaction dataset in one pass.</h1>
+                <p class="section-copy">
+                    Choose a CSV file, set the minimum support threshold for Apriori, and launch the dashboard.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="flash flash-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form id="uploadForm" class="upload-form" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+                    <label class="form-label" for="dataset">Retail CSV File</label>
+                    <input class="form-input" type="file" id="dataset" name="dataset" accept=".csv" required>
+
+                    <label class="form-label" for="min_support">Minimum Support Threshold</label>
+                    <input class="form-input" type="number" id="min_support" name="min_support" min="0.01" max="1" step="0.01" value="0.02" required>
+
+                    <div class="helper-box">
+                        <span>Required columns:</span>
+                        <strong>InvoiceNo, Product, Quantity, CustomerID</strong>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">Analyze Dataset</button>
+                        <a class="button button-secondary" href="{{ url_for('static', filename='data/sample_retail_transactions.csv') }}">Use Sample CSV</a>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="panel-card panel-muted">
+                <h2>What you’ll get</h2>
+                <ul class="feature-list">
+                    <li>Top-selling product bar chart</li>
+                    <li>Support vs confidence scatter plot</li>
+                    <li>Association rules table with lift</li>
+                    <li>Auto-generated customer buying insights</li>
+                    <li>Downloadable CSV reports</li>
+                </ul>
+            </aside>
+        </main>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+        <div class="spinner-card">
+            <div class="spinner"></div>
+            <p>Processing transactions and generating insights...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
